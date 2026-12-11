@@ -44,9 +44,9 @@ select,input[type=date]{border:2px solid var(--bd);border-radius:14px;font-famil
 @keyframes pop{50%{transform:scale(1.12)}}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.3}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-[hidden]{display:none!important}#ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}#ov img{max-width:100%;max-height:90vh;border-radius:16px}.ph{min-height:40px}
+[hidden]{display:none!important}#ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:50;padding:16px}#ov.show{display:flex}#ov img{max-width:100%;max-height:90vh;border-radius:16px}.ph{min-height:40px}
 </style></head><body><div class="w">
-<h1>📋 毎日タスク提出</h1>
+<h1>📋 毎日タスク提出</h1><p class="st" style="text-align:center;margin:-6px 0 8px">ver.2</p>
 <div id="sk"><div>🔥 連続提出<b id="cur">0日</b></div><div>🏆 最長記録<b id="best">0日</b></div></div>
 <p id="msg" class="st"></p>
 <div id="choose" class="card" hidden><div class="q">あなたはどちらですか？（この端末で最初の1回だけ）</div><div class="ch"><button id="cs">✍️ 私が提出者</button><button id="cv">👀 私が確認者</button></div></div>
@@ -57,7 +57,7 @@ select,input[type=date]{border:2px solid var(--bd);border-radius:14px;font-famil
 <div id="f" hidden></div><div id="h" hidden></div>
 <p><button id="rr" class="lk" hidden>役割を変更</button></p>
 </div>
-<div id="ov" hidden></div>
+<div id="ov"></div>
 <script>
 // ▼▼▼ Firebaseの設定コードをここに貼り付け（{ } の中身ごと置き換え） ▼▼▼
 const firebaseConfig = {
@@ -193,7 +193,7 @@ let pcache={};
 async function photo(id){if(pcache[id]===undefined){const s=await db.doc('photos/'+id).get();pcache[id]=s.exists?s.data().data:''}return pcache[id]}
 function imgEl(id){const im=document.createElement('img');im.className='ph';im.alt='夜ご飯の写真';photo(id).then(u=>{if(u)im.src=u;else im.remove()}).catch(()=>im.remove());return im}
 async function shrink(file){const bmp=await createImageBitmap(file),k=Math.min(1,900/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.7)}
-function showPhoto(id){const o=$('ov');o.innerHTML='';o.append(imgEl(id));o.hidden=false;o.onclick=()=>o.hidden=true}
+function showPhoto(id){const o=$('ov');o.innerHTML='';o.append(imgEl(id));o.classList.add('show');o.onclick=()=>o.classList.remove('show')}
 (async()=>{
  if(!firebaseConfig.apiKey){msg.textContent='⚠️ Firebaseの設定コードがまだ貼られていません';return}
  try{role=localStorage.getItem('role')}catch(e){}
