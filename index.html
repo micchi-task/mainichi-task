@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>毎日タスク</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="毎日タスク"><meta name="theme-color" content="#ff7a59">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#fff6ea;--card:#fff;--tx:#43322b;--mut:#9b877b;--ac:#ff7a59;--ac2:#ffb83d;--ok:#22b573;--ng:#f0566e;--bd:#f6dfc6;--dot:#ffe2c2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1a26;--card:#2b2434;--tx:#f5eef8;--mut:#ab9cb6;--bd:#42374e;--dot:#2c2436;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1a26;--card:#2b2434;--tx:#f5eef8;--mut:#ab9cb6;--bd:#42374e;--dot:#2c2436;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;background-image:radial-gradient(var(--dot) 2px,transparent 2px);background-size:22px 22px}
+.w{max-width:560px;margin:auto;padding:12px}
+h1{font-size:1.3rem;margin:4px 0 10px}
+.top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=date],select{font-size:1rem;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
+nav{display:flex;gap:6px;margin:10px 0}nav button{flex:1}
+button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+.q{font-weight:600;margin-bottom:8px}.ch{display:flex;flex-wrap:wrap;gap:6px}
+#save{width:100%;background:var(--ac);color:#fff;font-weight:700;padding:14px;border:0}
+.st{font-size:.9rem;color:var(--mut);margin:6px 0}.late{color:var(--ng);font-weight:600}
+img.ph{max-width:100%;border-radius:10px;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}td,th{border-bottom:1px solid var(--bd);padding:6px 4px;text-align:center;white-space:nowrap}
+.sc{overflow-x:auto}textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);margin:8px 0}.lk{padding:2px 6px;border:0;background:none;color:var(--ac);text-decoration:underline}.big{font-size:1.2rem;font-weight:700}#sk{display:flex;gap:8px}#sk div{flex:1;text-align:center;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:10px}#sk b{display:block;font-size:1.6rem;color:var(--ac)}.y{color:var(--ok)}.n{color:var(--ng)}
+h1{font-size:1.5rem;font-weight:800;text-align:center;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{border:2px solid var(--bd);border-radius:22px;box-shadow:0 4px 0 var(--bd);padding:14px}
+.q{font-size:1.05rem;font-weight:800}
+button{border-radius:999px;border:2px solid var(--bd);font-weight:700;transition:transform .12s}
+button:active{transform:scale(.94)}
+button.on{background:linear-gradient(135deg,var(--ac),var(--ac2));border-color:transparent;color:#fff;animation:pop .3s}
+#save{border-radius:20px;font-size:1.15rem;background:linear-gradient(135deg,var(--ac),var(--ac2));box-shadow:0 5px 0 #d95f40}
+#save:active{transform:translateY(4px);box-shadow:0 1px 0 #d95f40}
+#sk div{border:2px solid var(--bd);border-radius:20px;box-shadow:0 4px 0 var(--bd);font-weight:700}
+#sk b{font-weight:800;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+select,input[type=date]{border:2px solid var(--bd);border-radius:14px;font-family:inherit}
+.lk{border:0;border-radius:6px}
+.cf{position:fixed;top:-40px;font-size:28px;pointer-events:none;z-index:99;animation:fall 1.6s ease-in forwards}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.3}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#ov{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}#ov img{max-width:100%;max-height:90vh;border-radius:16px}.ph{min-height:40px}
+</style></head><body><div class="w">
+<h1>📋 毎日タスク提出</h1>
+<div id="sk"><div>🔥 連続提出<b id="cur">0日</b></div><div>🏆 最長記録<b id="best">0日</b></div></div>
+<p id="msg" class="st"></p>
+<div id="choose" class="card" hidden><div class="q">あなたはどちらですか？（この端末で最初の1回だけ）</div><div class="ch"><button id="cs">✍️ 私が提出者</button><button id="cv">👀 私が確認者</button></div></div>
+<div id="subTop" hidden><div class="top"><input type="date" id="d"></div>
+<nav><button class="on" data-t="f">提出</button><button data-t="h">履歴</button></nav></div>
+<div id="today" class="card" hidden></div>
+<div id="fbc" class="card" hidden></div>
+<div id="f" hidden></div><div id="h" hidden></div>
+<p><button id="rr" class="lk" hidden>役割を変更</button></p>
+</div>
+<div id="ov" hidden></div>
+<script>
+// ▼▼▼ Firebaseの設定コードをここに貼り付け（{ } の中身ごと置き換え） ▼▼▼
+const firebaseConfig = {
+  apiKey: "AIzaSyBlwRljwbc78AHaxwiRE_tyu-Z4iS1Jh_k",
+  authDomain: "mainiti-task.firebaseapp.com",
+  projectId: "mainiti-task",
+  storageBucket: "mainiti-task.firebasestorage.app",
+  messagingSenderId: "815259805280",
+  appId: "1:815259805280:web:936e2df9b81ecf853dc505"
+};
+// ▲▲▲ ここまで ▲▲▲
+
+const YN=(a,b)=>[['yes',a],['no',b]];
+const Q=[
+ {k:'wake',t:'⏰ 時間通りに起きれた？',o:YN('起きれた','起きれなかった')},
+ {k:'laundry',t:'🧺 洗濯物',o:YN('した','してない')},
+ {k:'dinner',t:'🍚 夜ご飯',o:[['home','自炊'],['out','外食'],['no','食べてない']]},
+ {k:'dishes',t:'🍽️ お皿洗い',o:YN('した','してない')},
+ {k:'bath',t:'🛁 お風呂',o:YN('入った','入ってない')},
+ {k:'room',t:'🧹 部屋',o:YN('片付いてる','片付いてない')},
+ {k:'study',t:'📚 勉強',o:[['0','してない'],['0.5','30分'],...[1,2,3,4,5,6,7,8].map(h=>[String(h),h+'時間'])]},
+];
+const BED=[];for(let m=20*60;m<=30*60;m+=30){const h=Math.floor(m/60)%24;BED.push(String(h).padStart(2,'0')+':'+(m%60?'30':'00'))}
+const pad=n=>String(n).padStart(2,'0'),ymd=t=>t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate());
+const $=id=>document.getElementById(id),dEl=$('d'),msg=$('msg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// role は端末ごとに保存
+const isLate=(id,x)=>x.submittedAt>new Date(id+'T23:00').getTime();
+dEl.value=ymd(new Date());
+let db=null,assets=null,uid=null,role=null,roles={},st={},saved=null,unsub=null,all=[],fb={},shown=30,tab='f',fbDate=null;
+
+function applyRole(){
+ $('choose').hidden=!!role;$('subTop').hidden=role!=='sub';
+ $('today').hidden=$('fbc').hidden=role!=='sup';$('rr').hidden=!role;
+ $('f').hidden=!(role==='sub'&&tab==='f');$('h').hidden=!(role==='sup'||(role==='sub'&&tab==='h'));
+ if(role==='sub')form();if(role==='sup'){today();fbCard()}hist();
+}
+function setRole(r){role=r;try{r?localStorage.setItem('role',r):localStorage.removeItem('role')}catch(e){}applyRole()}
+$('cs').onclick=()=>setRole('sub');$('cv').onclick=()=>setRole('sup');$('rr').onclick=()=>setRole(null);
+
+function form(){
+ const f=$('f');f.innerHTML='';const fd=fb[dEl.value];
+ if(fd&&(fd.stamp||fd.comment)){const c=document.createElement('div');c.className='card';
+  c.innerHTML='<div class="q">監督者より</div>'+(fd.stamp?'<div class="big">👍 確認済み</div>':'');
+  if(fd.comment){const p=document.createElement('div');p.textContent='💬 '+fd.comment;c.append(p)}f.append(c)}
+ if(saved){const late=isLate(dEl.value,saved),p=document.createElement('div');p.className='st'+(late?' late':'');
+  p.textContent='提出済み：'+new Date(saved.submittedAt).toLocaleString('ja-JP')+(late?'（23時以降）':'');f.append(p)}
+ for(const q of Q){
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML='<div class="q">'+q.t+'</div><div class="ch"></div>';
+  for(const [v,l] of q.o){const b=document.createElement('button');b.textContent=l;if(st[q.k]===v)b.className='on';
+   b.onclick=()=>{st[q.k]=v;if(q.k==='dinner'&&v==='no')st.photo=false;form()};c.lastChild.append(b)}
+  if(q.k==='dinner'&&(st.dinner==='home'||st.dinner==='out')){
+   const r=document.createElement('div');r.style.marginTop='8px';
+   const i=document.createElement('input');i.type='file';i.accept='image/*';
+    i.onchange=async()=>{const fl=i.files[0];if(!fl)return;msg.textContent='写真を保存中…';
+     try{const url=await shrink(fl),id=dEl.value;await db.doc('photos/'+id).set({data:url});pcache[id]=url;st.photo=true;msg.textContent='📷 写真OK（最後に提出を押してね）';form()}catch(e){msg.textContent='写真の保存に失敗：'+(e.message||e.code)}};
+    r.append('📷 写真：',i);
+   if(st.photo)r.append(imgEl(dEl.value))
+   c.append(r)}
+  f.append(c)}
+ const c=document.createElement('div');c.className='card';c.innerHTML='<div class="q">🌙 就寝時間（前日の夜）</div>';
+ const s=document.createElement('select');s.innerHTML='<option value="">選択してください</option>'+BED.map(t=>'<option'+(st.bed===t?' selected':'')+'>'+t+'</option>').join('');
+ s.onchange=()=>st.bed=s.value;c.append(s);f.append(c);
+ const b=document.createElement('button');b.id='save';b.textContent=saved?'更新する':'提出する';b.onclick=save;f.append(b);
+}
+async function save(){
+ const miss=Q.filter(q=>!st[q.k]).map(q=>q.t);if(!st.bed)miss.push('就寝時間');
+ if(miss.length){msg.textContent='未回答：'+miss.join('、');return}
+ try{await db.doc('days/'+dEl.value).set({...st,submittedAt:Date.now(),by:uid||''});msg.textContent='🎉 提出できました！えらい！';party()}
+ catch(e){msg.textContent='保存失敗：'+(e.message||e.code)}
+}
+function watchDay(){
+ if(unsub)unsub();st={};saved=null;
+ unsub=db.doc('days/'+dEl.value).onSnapshot(s=>{if(s.exists){saved=s.data();st={...saved}}else saved=null;if(role==='sub')form()},()=>msg.textContent='読み込み失敗')
+}
+function party(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const E=['🎉','✨','⭐','💮','🎊','💖'];for(let i=0;i<24;i++){const s=document.createElement('span');s.className='cf';s.textContent=E[i%E.length];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.5+'s';document.body.append(s);setTimeout(()=>s.remove(),2300)}}
+const lbl=(q,v)=>{const o=Q.find(x=>x.k===q).o.find(x=>x[0]===v);return o?o[1]:'-'};
+function today(){
+ const t=ymd(new Date()),r=all.find(d=>d.id===t),el=$('today');
+ let w='';for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const x=all.find(a=>a.id===ymd(d));w+=x?(isLate(x.id,x.v)?'🟡':'🟢'):'⚪'}
+ el.innerHTML='<div class="q">今日の提出</div><div class="big">'+(r?'✅ 提出済み（'+new Date(r.v.submittedAt).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+'）':'⏳ まだ提出されていません')+'</div>'
+  +'<div class="st">直近7日：'+w+'（🟢期限内 🟡遅れ ⚪未提出）</div>'+(r?'<button data-d="'+t+'">👍 スタンプ・コメントする</button>':'');
+ bindD(el);
+}
+function fbCard(){
+ const el=$('fbc');if(!fbDate){el.hidden=true;return}el.hidden=false;
+ const f=fb[fbDate]||{},r=all.find(d=>d.id===fbDate);let stamp=!!f.stamp;
+ el.innerHTML='<div class="q">'+esc(fbDate)+' へのフィードバック（任意）</div>';
+ if(r?.v.photo)el.append(imgEl(fbDate));
+ const sb=document.createElement('button');const ss=()=>{sb.textContent=stamp?'👍 確認済み':'👍 スタンプを押す';sb.className=stamp?'on':''};ss();
+ sb.onclick=()=>{stamp=!stamp;ss()};
+ const ta=document.createElement('textarea');ta.rows=2;ta.placeholder='コメント（空欄でもOK）';ta.value=f.comment||'';
+ const ok=document.createElement('button');ok.textContent='保存';ok.style.marginRight='6px';
+ ok.onclick=async()=>{try{await db.doc('fb/'+fbDate).set({stamp,comment:ta.value.trim(),at:Date.now()});msg.textContent='✅ フィードバックを保存しました';fbDate=null;fbCard()}catch(e){msg.textContent='保存失敗：'+(e.message||e.code)}};
+ const cl=document.createElement('button');cl.textContent='閉じる';cl.onclick=()=>{fbDate=null;fbCard()};
+ el.append(sb,ta,ok,cl);
+}
+function bindD(el){el.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{fbDate=b.dataset.d;fbCard();$('fbc').scrollIntoView({behavior:'smooth'})})}
+function streak(){
+ const s=new Set(all.map(d=>d.id)),t=new Date();if(!s.has(ymd(t)))t.setDate(t.getDate()-1);
+ let n=0;while(s.has(ymd(t))){n++;t.setDate(t.getDate()-1)}
+ let best=0,run=0,prev=null;for(const id of [...s].sort()){const d=new Date(id+'T12:00');run=prev&&Math.round((d-prev)/864e5)===1?run+1:1;best=Math.max(best,run);prev=d}
+ $('cur').textContent=n+'日';$('best').textContent=best+'日';
+}
+async function cleanPhotos(){
+ const lim=new Date();lim.setDate(lim.getDate()-7);const cut=ymd(lim),old=all.filter(d=>d.id<cut&&d.v.photo),b=$('cp');
+ if(!old.length){msg.textContent='削除する古い写真はありません';return}
+ if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='本当に'+old.length+'枚削除する？（もう一度押す）';return}
+ let n=0;for(const d of old){try{await db.doc('photos/'+d.id).delete();await db.doc('days/'+d.id).update({photo:false});delete pcache[d.id];n++}catch(e){}}
+ msg.textContent=n+'枚の写真を削除しました（記録は残ります）';
+}
+function hist(){
+ const h=$('h');streak();
+ if(!all.length){h.innerHTML='<div class="card">まだ提出がありません</div>';return}
+ let t='<div class="card sc"><table><tr><th>日付</th><th>確認</th><th>起床</th><th>洗濯</th><th>夜ご飯</th><th>皿</th><th>風呂</th><th>部屋</th><th>勉強</th><th>前夜就寝</th><th>提出</th></tr>';
+ for(const d of all.slice(0,shown)){const x=d.v,f=fb[d.id]||{};
+  const yn=k=>x[k]==='yes'?'<span class="y">○</span>':x[k]==='no'?'<span class="n">×</span>':'-';
+  const fc=(f.stamp?'👍':'')+(f.comment?'💬':'');
+  t+='<tr><td>'+(role==='sup'?'<button class="lk" data-d="'+esc(d.id)+'">'+esc(d.id.slice(5))+'</button>':esc(d.id.slice(5)))+'</td><td>'
+   +(role==='sup'?'<button class="lk" data-d="'+esc(d.id)+'">'+(fc||'＋')+'</button>':fc)+'</td><td>'+yn('wake')+'</td><td>'+yn('laundry')+'</td><td>'+esc(lbl('dinner',x.dinner))
+   +(x.photo?' <button class="lk" data-p="'+esc(d.id)+'">📷</button>':'')+'</td><td>'+yn('dishes')+'</td><td>'+yn('bath')+'</td><td>'+yn('room')+'</td><td>'
+   +esc(lbl('study',x.study))+'</td><td>'+esc(x.bed)+'</td><td'+(isLate(d.id,x)?' class="n">遅れ':'>期限内')+'</td></tr>'}
+ h.innerHTML=t+'</table></div>'+(role==='sup'?'<div class="st">日付か「＋」をタップするとスタンプ・コメントできます</div>':'')
+  +(all.length>shown?'<button id="more" style="width:100%">さらに表示</button>':'')
+  +(1?'<div class="card"><div class="st">記録（文字）はすべて残ります。容量が気になる場合は1週間より前の写真だけ削除できます。</div><button id="cp">1週間より前の写真を削除</button></div>':'');
+ bindD(h);h.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>showPhoto(b.dataset.p));const m=$('more');if(m)m.onclick=()=>{shown+=30;hist()};const c=$('cp');if(c)c.onclick=cleanPhotos;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));applyRole()});
+dEl.onchange=()=>{watchDay();form()};
+
+let pcache={};
+async function photo(id){if(pcache[id]===undefined){const s=await db.doc('photos/'+id).get();pcache[id]=s.exists?s.data().data:''}return pcache[id]}
+function imgEl(id){const im=document.createElement('img');im.className='ph';im.alt='夜ご飯の写真';photo(id).then(u=>{if(u)im.src=u;else im.remove()}).catch(()=>im.remove());return im}
+async function shrink(file){const bmp=await createImageBitmap(file),k=Math.min(1,900/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.7)}
+function showPhoto(id){const o=$('ov');o.innerHTML='';o.append(imgEl(id));o.hidden=false;o.onclick=()=>o.hidden=true}
+(async()=>{
+ if(!firebaseConfig.apiKey){msg.textContent='⚠️ Firebaseの設定コードがまだ貼られていません';return}
+ try{role=localStorage.getItem('role')}catch(e){}
+ firebase.initializeApp(firebaseConfig);msg.textContent='読み込み中…';
+ try{await firebase.auth().signInAnonymously()}catch(e){msg.textContent='ログイン失敗：Firebaseで「匿名」ログインを有効にしてください';return}
+ db=firebase.firestore();uid=firebase.auth().currentUser.uid;msg.textContent='';
+ applyRole();watchDay();
+ db.collection('days').onSnapshot(s=>{all=s.docs.filter(x=>x.exists).map(x=>({id:x.id,v:x.data()})).sort((a,b)=>b.id.localeCompare(a.id));applyRole()},e=>msg.textContent='読み込み失敗：'+e.code);
+ db.collection('fb').onSnapshot(s=>{fb={};s.docs.forEach(x=>{if(x.exists)fb[x.id]=x.data()});applyRole()});
+})();
+</script></body></html>
